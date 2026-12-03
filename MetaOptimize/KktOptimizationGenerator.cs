@@ -174,6 +174,55 @@ namespace MetaOptimize
                     this.nuVariables.Add(this.solver.CreateVariable("nu_" + i));
                 }
 
+                var benchmarkMode = System.Environment.GetEnvironmentVariable("RAHA_KKT_MODE");
+                var stationarityTimer = System.Diagnostics.Stopwatch.StartNew();
+                if (benchmarkMode == "dense")
+                {
+                    // Reference implementation: scan every constraint for every inner variable.
+                    // Omit zero terms in both versions to isolate the traversal improvement.
+                    foreach (var variable in this.Variables)
+                    {
+                        if (this.constantVariables.Contains(variable))
+                        {
+                            continue;
+                        }
+
+                        var total = new Polynomial<TVar>(new Term<TVar>(objective.Derivative(variable)));
+                        for (int i = 0; i < this.leqZeroConstraints.Count; i++)
+                        {
+                            if (haveLambda.TryGetValue(i, out var index))
+                            {
+                                var derivative = this.leqZeroConstraints[i].Derivative(variable);
+                                if (derivative != 0)
+                                {
+                                    total.Add(new Term<TVar>(derivative, this.lambdaVariables[index]));
+                                }
+                            }
+                        }
+
+                        for (int i = 0; i < this.eqZeroConstraints.Count; i++)
+                        {
+                            if (haveNu.TryGetValue(i, out var index))
+                            {
+                                var derivative = this.eqZeroConstraints[i].Derivative(variable);
+                                if (derivative != 0)
+                                {
+                                    total.Add(new Term<TVar>(derivative, this.nuVariables[index]));
+                                }
+                            }
+                        }
+
+                        this.solver.AddEqZeroConstraint(total);
+                    }
+
+                    stationarityTimer.Stop();
+                    System.Console.WriteLine(System.FormattableString.Invariant($"KKT_STATIONARITY mode=dense vars={this.Variables.Count - this.Variables.Count(v => this.constantVariables.Contains(v))} leq={haveLambda.Count} eq={haveNu.Count} ms={stationarityTimer.Elapsed.TotalMilliseconds:F3}"));
+                    return;
+                }
+
+                // Construct stationarity constraints sparsely.
+                var stationarity = new Dictionary<TVar, Polynomial<TVar>>();
+
                 foreach (var variable in this.Variables)
                 {
                     if (this.constantVariables.Contains(variable))
@@ -181,25 +230,74 @@ namespace MetaOptimize
                         continue;
                     }
 
-                    var deriv = objective.Derivative(variable);
-                    var total = new Polynomial<TVar>(new Term<TVar>(deriv));
+                    stationarity[variable] = new Polynomial<TVar>(
+                        new Term<TVar>(objective.Derivative(variable)));
+                }
 
-                    for (int i = 0; i < this.leqZeroConstraints.Count; i++)
+                for (int i = 0; i < this.leqZeroConstraints.Count; i++)
+                {
+                    if (!haveLambda.ContainsKey(i))
                     {
-                        if (!haveLambda.ContainsKey(i))
-                            continue;
-                        var derivative = this.leqZeroConstraints[i].Derivative(variable);
-                        total.Add(new Term<TVar>(derivative, this.lambdaVariables[haveLambda[i]]));
+                        continue;
                     }
 
-                    for (int i = 0; i < this.eqZeroConstraints.Count; i++)
+                    var constraint = this.leqZeroConstraints[i];
+                    var multiplier = this.lambdaVariables[haveLambda[i]];
+
+                    foreach (var variable in constraint.GetTerms()
+                        .Where(term => !term.isConstant())
+                        .Select(term => term.Variable.Value)
+                        .Distinct())
                     {
-                        if (!haveNu.ContainsKey(i))
-                            continue;
-                        var derivative = this.eqZeroConstraints[i].Derivative(variable);
-                        total.Add(new Term<TVar>(derivative, this.nuVariables[haveNu[i]]));
+                        if (stationarity.TryGetValue(variable, out var total))
+                        {
+                            var derivative = constraint.Derivative(variable);
+                            if (derivative != 0)
+                            {
+                                total.Add(new Term<TVar>(derivative, multiplier));
+                            }
+                        }
                     }
-                    this.solver.AddEqZeroConstraint(total);
+                }
+
+                for (int i = 0; i < this.eqZeroConstraints.Count; i++)
+                {
+                    if (!haveNu.ContainsKey(i))
+                    {
+                        continue;
+                    }
+
+                    var constraint = this.eqZeroConstraints[i];
+                    var multiplier = this.nuVariables[haveNu[i]];
+
+                    foreach (var variable in constraint.GetTerms()
+                        .Where(term => !term.isConstant())
+                        .Select(term => term.Variable.Value)
+                        .Distinct())
+                    {
+                        if (stationarity.TryGetValue(variable, out var total))
+                        {
+                            var derivative = constraint.Derivative(variable);
+                            if (derivative != 0)
+                            {
+                                total.Add(new Term<TVar>(derivative, multiplier));
+                            }
+                        }
+                    }
+                }
+
+                foreach (var variable in this.Variables)
+                {
+                    if (stationarity.TryGetValue(variable, out var total))
+                    {
+                        this.solver.AddEqZeroConstraint(total);
+                    }
+                }
+
+                stationarityTimer.Stop();
+                if (benchmarkMode == "sparse")
+                {
+                    System.Console.WriteLine(System.FormattableString.Invariant($"KKT_STATIONARITY mode=sparse vars={stationarity.Count} leq={haveLambda.Count} eq={haveNu.Count} ms={stationarityTimer.Elapsed.TotalMilliseconds:F3}"));
                 }
             }
         }

@@ -1,0 +1,30 @@
+[DEBUG] UseDefaultTopology: False
+[DEBUG] BreakSymmetry: False
+[DEBUG] EnableClustering: True
+[DEBUG] Verbose: True
+[DEBUG] Debug: False
+Max Failures: 1, Extra Paths: 1
+Failure Prob Threshold: -1
+======= 
+[INFO] Cluster idx 0: path = Topologies/raha-cogentco-8/cluster_0.json
+======= 
+[INFO] Cluster idx 1: path = Topologies/raha-cogentco-8/cluster_1.json
+======= 
+[INFO] Cluster idx 2: path = Topologies/raha-cogentco-8/cluster_2.json
+======= 
+[INFO] Cluster idx 3: path = Topologies/raha-cogentco-8/cluster_3.json
+======= 
+[INFO] Cluster idx 4: path = Topologies/raha-cogentco-8/cluster_4.json
+======= 
+[INFO] Cluster idx 5: path = Topologies/raha-cogentco-8/cluster_5.json
+======= 
+[INFO] Cluster idx 6: path = Topologies/raha-cogentco-8/cluster_6.json
+======= 
+[INFO] Cluster idx 7: path = Topologies/raha-cogentco-8/cluster_7.json
+======= 
+Loaded topology from: Topologies/Cogentco.json
+Set parameter Presolve to value 2
+Set parameter Threads to value 4
+Experiment: nodes=197 edges=486 pairs=38612 primary=4 backup=1 clusters=8 demandUB=500
+Set parameter Presolve to value 2
+Set parameter Threads to value 4

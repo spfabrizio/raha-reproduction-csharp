@@ -1,0 +1,81 @@
+{
+  "nodes": 74,
+  "edges": 202,
+  "primary": 4,
+  "backup": 1,
+  "clusters": 0,
+  "maxFailures": 4,
+  "demandUB": 500.0,
+  "failureThreshold": -1.0,
+  "scenarioThreshold": -1.0,
+  "probabilityFile": null,
+  "uniformProbability": -1.0,
+  "meanCapacity": 1000.0,
+  "healthy": 4000.0,
+  "unhealthy": 0.0,
+  "degradation": 4.0,
+  "elapsedSeconds": 0.4788511,
+  "finalSolverStatus": 2,
+  "finalObjectiveBound": 4000.0,
+  "finalMipGap": 0.0,
+  "failedEdges": [
+    {
+      "source": "11",
+      "target": "27"
+    },
+    {
+      "source": "20",
+      "target": "49"
+    },
+    {
+      "source": "23",
+      "target": "24"
+    },
+    {
+      "source": "28",
+      "target": "33"
+    }
+  ],
+  "demands": [
+    {
+      "source": "20",
+      "target": "22",
+      "value": 500.0
+    },
+    {
+      "source": "20",
+      "target": "50",
+      "value": 500.0
+    },
+    {
+      "source": "22",
+      "target": "24",
+      "value": 500.0
+    },
+    {
+      "source": "23",
+      "target": "24",
+      "value": 500.0
+    },
+    {
+      "source": "28",
+      "target": "60",
+      "value": 500.0
+    },
+    {
+      "source": "28",
+      "target": "62",
+      "value": 500.0
+    },
+    {
+      "source": "54",
+      "target": "27",
+      "value": 500.0
+    },
+    {
+      "source": "56",
+      "target": "27",
+      "value": 500.0
+    }
+  ]
+}

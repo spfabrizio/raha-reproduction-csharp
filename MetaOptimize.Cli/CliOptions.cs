@@ -635,6 +635,24 @@ namespace MetaOptimize.Cli
         [Option("scenarioProbThreshold", Default = 0.0, HelpText = "Minimum failure scenario probability")]
         public double ScenarioProbThreshold { get; set; }
 
+        /// <summary>
+        /// Gets or sets the synthetic uniform LAG failure probability.
+        /// </summary>
+        [Option("uniformFailureProbability", Default = -1.0, HelpText = "Synthetic uniform LAG probability; -1 disables unless a file is supplied")]
+        public double UniformFailureProbability { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CSV file containing LAG failure probabilities.
+        /// </summary>
+        [Option("failureProbabilityFile", Default = null, HelpText = "CSV source,target,probability for every directed LAG")]
+        public string FailureProbabilityFile { get; set; }
+
+        /// <summary>
+        /// Gets or sets the output path for experiment results.
+        /// </summary>
+        [Option("resultFile", Default = null, HelpText = "Write failure analysis result JSON")]
+        public string ResultFile { get; set; }
+
         #endregion
 
     }

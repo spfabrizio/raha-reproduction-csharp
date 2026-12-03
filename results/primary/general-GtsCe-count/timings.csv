@@ -1,0 +1,4 @@
+case,rep,topology,primary,backup,mode,p,threshold,max_failures,nodes,edges,all_demands,candidates,attempts,upper_bound,python_gap,python_certificate,verified_gap,global_certificate,verified_healthy,verified_failed,route_tie_mismatches,solver_status,solver_mip_gap,preprocess_s,discovery_s,csharp_s,verify_s,total_s,status,detail
+case001-r1,1,GtsCe.json,4,1,count,,,1,149,386,22052,2,1,1.0,1.0,True,1.0,True,1.0,0.0,1,2,0.0,0.0027661380008794367,0.46263117600028636,2.1256921919994056,0.008206906000850722,2.6026005530002294,certified,
+case002-r1,1,GtsCe.json,4,1,count,,,2,149,386,22052,4,1,2.0,2.0,True,2.0,True,2.0,0.0,1,2,0.0,0.009120004997384967,0.5853608399993391,1.823301119999087,0.004423983999004122,2.4267541669978527,certified,
+case003-r1,1,GtsCe.json,4,1,count,,,4,149,386,22052,8,1,4.0,4.0,True,4.0,True,4.0,0.0,3,2,0.0,0.003079979000176536,0.4442244230012875,2.6797310000001744,0.007811473002220737,3.138529956999264,certified,

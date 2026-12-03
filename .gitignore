@@ -406,3 +406,23 @@ Topologies/partition_log/*
 # Gurobi credentials
 *.lic
 .env
+.env.*
+
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local experiment and test outputs
+/runs/
+/MetaOptimize.Test/TestResults/
+/results/paths-full.json
+/results/paths-restricted.json
+
+# Reviewed copies of historical logs
+!/results/baseline/cogentco-k1-dense.log
+!/results/baseline/cogentco-k1.log
+!/results/baseline/cogentco-k1-sparse-aggressive.log
+!/results/benchmarks/kkt/kkt-benchmark-dense.log
+!/results/benchmarks/kkt/kkt-benchmark-sparse.log

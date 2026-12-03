@@ -1,0 +1,4 @@
+case,rep,topology,primary,backup,mode,p,threshold,max_failures,nodes,edges,all_demands,candidates,attempts,upper_bound,python_gap,python_certificate,verified_gap,global_certificate,verified_healthy,verified_failed,route_tie_mismatches,solver_status,solver_mip_gap,preprocess_s,discovery_s,csharp_s,verify_s,total_s,status,detail
+case001-r1,1,Kdl.json,4,1,count,,,1,754,1790,567762,2,1,1.0,1.0,True,1.0,True,1.0,0.0,0,2,0.0,0.01255969999692752,5.101098191000347,4.939685647997976,0.018439862000377616,10.075758769999084,certified,
+case002-r1,1,Kdl.json,4,1,count,,,2,754,1790,567762,4,1,2.0,2.0,True,2.0,True,2.0,0.0,0,2,0.0,0.033867048001411604,5.0604361279984005,5.49158468600217,0.008489005002047634,10.608967367999867,certified,
+case003-r1,1,Kdl.json,4,1,count,,,4,754,1790,567762,8,1,4.0,4.0,True,4.0,True,4.0,0.0,0,2,0.0,0.020472176998737268,5.346289553999668,6.349009557001409,0.02260562499941443,11.74372098999811,certified,

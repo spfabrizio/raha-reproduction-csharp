@@ -127,7 +127,6 @@ namespace MetaOptimize
             foreach (var newTerm in newPolynomial.Terms)
             {
                 this.Add(newTerm);
-                addNewTermsToDerivativeDict(newTerm);
             }
         }
 
