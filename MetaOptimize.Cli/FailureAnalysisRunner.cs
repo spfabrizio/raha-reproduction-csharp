@@ -1,4 +1,4 @@
-// <copyright file="FailureAnalysisRunner.cs" company="Microsoft">
+﻿// <copyright file="FailureAnalysisRunner.cs" company="Microsoft">
 // Copyright (c) Microsoft. All rights reserved.
 // </copyright>
 
@@ -40,7 +40,7 @@ namespace MetaOptimize.Cli
                     break;
                 case SolverChoice.Gurobi:
                     FailureAnalysisRunnerImpl<GRBVar, GRBModel>.CreateSolver =
-                        () => new GurobiSOS(verbose: Convert.ToInt32(opts.Verbose), timeout: opts.Timeout);
+                        () => new GurobiSOS(verbose: Convert.ToInt32(opts.Verbose), timeout: opts.Timeout, numThreads: opts.NumGurobiThreads);
                     FailureAnalysisRunnerImpl<GRBVar, GRBModel>.Run(opts);
                     break;
                 case SolverChoice.Zen:
@@ -145,6 +145,12 @@ namespace MetaOptimize.Cli
                 Console.WriteLine($"Loaded topology from: {opts.TopologyFile}");
             }
 
+            if (!opts.UseDefaultTopology)
+            {
+                RunExperiment(opts, topology, clusters);
+                return;
+            }
+
             // Default demand matrix for test topology
             var demands = new Dictionary<(string, string), double>
             {
@@ -212,6 +218,199 @@ namespace MetaOptimize.Cli
                 Console.WriteLine("\nFailure Scenario Solution:");
                 Console.WriteLine(Newtonsoft.Json.JsonConvert.SerializeObject(
                     failureSol, Newtonsoft.Json.Formatting.Indented));
+            }
+        }
+        // Reuse the released encoders; do not embed any published result values.
+        private static void RunExperiment(CliOptions opts, Topology topology, List<Topology> clusters)
+        {
+            if (opts.SolverChoice != SolverChoice.Gurobi || opts.InnerEncoding != InnerRewriteMethodChoice.KKT)
+                throw new ArgumentException("The reproduction driver requires Gurobi and continuous KKT demands.");
+            if (opts.Paths < 1 || opts.NumExtraPaths < 0 || opts.DemandUB <= 0)
+                throw new ArgumentException("Specify positive paths and demandub; numExtraPaths must be nonnegative.");
+            var edges = topology.GetAllEdges().ToArray();
+
+            // Optional routing-equivalence validation.
+            var pathAudit = Environment.GetEnvironmentVariable("RAHA_PATH_AUDIT");
+
+            if (!string.IsNullOrWhiteSpace(pathAudit))
+            {
+                var pairs = topology.GetNodePairs().ToArray();
+                var requested = new HashSet<string>
+                {
+                    "102:180", "104:180",
+                    "121:61", "124:122",
+                    "125:124", "126:124",
+                    "136:139", "136:174",
+                };
+
+                int k = opts.Paths + opts.NumExtraPaths;
+
+                Dictionary<(string, string), string[][]> paths;
+
+                if (pathAudit == "full")
+                {
+                    paths = topology.ComputePaths(
+                        PathType.KSP, null, k,
+                        opts.NumProcesses, false);
+
+                    if (paths.Count != pairs.Length)
+                        throw new Exception("Incomplete all-pairs routing.");
+                }
+                else if (pathAudit == "restricted")
+                {
+                    paths = pairs
+                        .Where(pair => requested.Contains(
+                            pair.Item1 + ":" + pair.Item2))
+                        .ToDictionary(pair => pair,
+                            pair => topology.ShortestKPaths(
+                                k, pair.Item1, pair.Item2));
+                }
+                else
+                {
+                    throw new ArgumentException("Invalid path audit mode.");
+                }
+
+                var audit = paths
+                    .Where(entry => requested.Contains(
+                        entry.Key.Item1 + ":" + entry.Key.Item2))
+                    .ToDictionary(
+                        entry => entry.Key.Item1 + ":" + entry.Key.Item2,
+                        entry => entry.Value);
+
+                if (audit.Count != requested.Count)
+                    throw new Exception("Missing witness paths.");
+
+                Directory.CreateDirectory("results");
+
+                var output = $"results/paths-{pathAudit}.json";
+
+                File.WriteAllText(output,
+                    Newtonsoft.Json.JsonConvert.SerializeObject(
+                        audit, Newtonsoft.Json.Formatting.Indented));
+
+                Console.WriteLine($"PATH AUDIT: {audit.Count} pairs -> {output}");
+                return;
+            }
+
+            Dictionary<(string, string), double> probabilities = null;
+            if (!string.IsNullOrWhiteSpace(opts.FailureProbabilityFile))
+            {
+                probabilities = new Dictionary<(string, string), double>();
+                foreach (var line in File.ReadLines(opts.FailureProbabilityFile).Skip(1))
+                {
+                    if (string.IsNullOrWhiteSpace(line))
+                    {
+                        continue;
+                    }
+                    var columns = line.Split(',');
+                    if (columns.Length != 3)
+                    {
+                        throw new ArgumentException("Expected source,target,probability CSV.");
+                    }
+                    probabilities.Add((columns[0].Trim(), columns[1].Trim()),
+                        double.Parse(columns[2], System.Globalization.CultureInfo.InvariantCulture));
+                }
+            }
+            else if (opts.UniformFailureProbability >= 0)
+                probabilities = edges.ToDictionary(e => (e.Source, e.Target), e => opts.UniformFailureProbability);
+            if (probabilities != null && (probabilities.Count != edges.Length ||
+                edges.Any(e => !probabilities.ContainsKey((e.Source, e.Target))) ||
+                probabilities.Values.Any(p => !double.IsFinite(p) || p <= 0 || p >= 1)))
+                throw new ArgumentException("Supply exactly one probability strictly between 0 and 1 for every LAG.");
+            var failureThreshold = opts.FailureProbThreshold > 0 ? opts.FailureProbThreshold : -1;
+            var scenarioThreshold = opts.ScenarioProbThreshold > 0 ? opts.ScenarioProbThreshold : -1;
+            if (failureThreshold > 1 || scenarioThreshold > 1 || (failureThreshold > 0 && scenarioThreshold > 0))
+                throw new ArgumentException("Select at most one probability threshold, no greater than 1.");
+            if ((failureThreshold > 0 || scenarioThreshold > 0) && probabilities == null)
+                throw new ArgumentException("Provide a probability file or explicitly specify a synthetic uniform probability.");
+            if (scenarioThreshold > 0 && probabilities.Values.Sum(p => Math.Log(Math.Max(p, 1 - p))) < Math.Log(scenarioThreshold) - 1e-9)
+                throw new ArgumentException("No complete failure scenario can satisfy the requested scenario probability threshold.");
+            var timer = Stopwatch.StartNew();
+            var solver = CreateSolver();
+            var optimal = new TEMaxFlowOptimalEncoder<TVar, TSolution>(solver, maxNumPaths: opts.Paths);
+            var failed = new FailureAnalysisEncoder<TVar, TSolution>(solver, maxNumPathTotal: opts.Paths + opts.NumExtraPaths);
+            var generator = new FailureAnalysisAdversarialGenerator<TVar, TSolution>(topology, opts.Paths, opts.NumProcesses);
+            Console.WriteLine($"Experiment: nodes={topology.GetAllNodes().Count()} edges={edges.Length} pairs={(long)topology.GetAllNodes().Count() * (topology.GetAllNodes().Count() - 1)} primary={opts.Paths} backup={opts.NumExtraPaths} clusters={(opts.EnableClustering ? clusters.Count : 0)} demandUB={opts.DemandUB}");
+            var witnessPairs = Environment.GetEnvironmentVariable("RAHA_WITNESS_PAIRS");
+            var witnessFile = Environment.GetEnvironmentVariable("RAHA_WITNESS_FILE");
+            Dictionary<(string, string), string[][]> selectedPaths = null;
+            if (!string.IsNullOrWhiteSpace(witnessPairs) || !string.IsNullOrWhiteSpace(witnessFile))
+            {
+                if (opts.EnableClustering)
+                {
+                    throw new ArgumentException("Disable clustering for restricted-demand experiments.");
+                }
+
+                if (!string.IsNullOrWhiteSpace(witnessPairs) && !string.IsNullOrWhiteSpace(witnessFile))
+                {
+                    throw new ArgumentException("Specify only one candidate input.");
+                }
+
+                var requested = !string.IsNullOrWhiteSpace(witnessFile)
+                    ? Newtonsoft.Json.JsonConvert.DeserializeObject<string[][]>(File.ReadAllText(witnessFile))
+                    : witnessPairs.Split(',').Select(pair => pair.Split(':')).ToArray();
+                var nodeIds = topology.GetAllNodes().ToHashSet();
+                if (requested == null || requested.Length == 0 || requested.Any(pair => pair == null || pair.Length != 2 ||
+                    pair[0] == pair[1] || !nodeIds.Contains(pair[0]) || !nodeIds.Contains(pair[1])))
+                {
+                    throw new ArgumentException("Invalid candidate demand pairs.");
+                }
+
+                selectedPaths = requested.Select(pair => (pair[0], pair[1])).Distinct()
+                    .ToDictionary(pair => pair, pair => topology.ShortestKPaths(
+                        opts.Paths + opts.NumExtraPaths, pair.Item1, pair.Item2));
+                if (selectedPaths.Count != requested.Length)
+                {
+                    throw new ArgumentException("Duplicate candidate demand pairs.");
+                }
+
+                var resultPaths = Environment.GetEnvironmentVariable("RAHA_RESULT_PATHS");
+                if (!string.IsNullOrWhiteSpace(resultPaths))
+                {
+                    var exportedPaths = selectedPaths.Select(entry => new
+                    {
+                        source = entry.Key.Item1,
+                        target = entry.Key.Item2,
+                        paths = entry.Value,
+                    }).ToArray();
+                    File.WriteAllText(resultPaths, Newtonsoft.Json.JsonConvert.SerializeObject(exportedPaths, Newtonsoft.Json.Formatting.Indented));
+                }
+
+                Console.WriteLine($"Restricted experiment: {selectedPaths.Count} active demand pairs");
+            }
+
+            var (healthy, unhealthy) = opts.EnableClustering
+                ? generator.MaximizeOptimalityGapWithClustering(clusters, optimal, failed,
+                    demandUB: opts.DemandUB, innerEncoding: opts.InnerEncoding, numExtraPaths: opts.NumExtraPaths,
+                    maxNumFailures: opts.MaxNumFailures, lagFailureProbabilities: probabilities,
+                    failureProbThreshold: failureThreshold, scenarioProbThreshold: scenarioThreshold)
+                : generator.MaximizeOptimalityGap(optimal, failed,
+                    selectedPaths: selectedPaths,
+                    pathType: selectedPaths == null ? PathType.KSP : PathType.Predetermined,
+                    demandUB: opts.DemandUB, innerEncoding: opts.InnerEncoding, numExtraPaths: opts.NumExtraPaths,
+                    maxNumFailures: opts.MaxNumFailures, lagFailureProbabilities: probabilities,
+                    failureProbThreshold: failureThreshold, scenarioProbThreshold: scenarioThreshold);
+            timer.Stop();
+            var mean = edges.Average(e => e.Capacity);
+            var gap = healthy.MaxObjective - unhealthy.MaxObjective;
+            var failedEdges = unhealthy.LagStatus.Where(e => e.Value < 1e-5).Select(e => new { source = e.Key.Source, target = e.Key.Target }).ToArray();
+            var grb = ((GurobiSOS)(object)solver).GetModel();
+            var result = new {
+                nodes = topology.GetAllNodes().Count(), edges = edges.Length, primary = opts.Paths,
+                backup = opts.NumExtraPaths, clusters = opts.EnableClustering ? clusters.Count : 0,
+                maxFailures = opts.MaxNumFailures, demandUB = opts.DemandUB,
+                failureThreshold, scenarioThreshold, probabilityFile = opts.FailureProbabilityFile,
+                uniformProbability = opts.UniformFailureProbability, meanCapacity = mean,
+                healthy = healthy.MaxObjective, unhealthy = unhealthy.MaxObjective, degradation = gap / mean,
+                elapsedSeconds = timer.Elapsed.TotalSeconds, finalSolverStatus = grb.Status,
+                finalObjectiveBound = grb.ObjBound, finalMipGap = grb.MIPGap,
+                failedEdges, demands = healthy.Demands.Where(d => d.Value > 1e-7).Select(d => new { source = d.Key.Item1, target = d.Key.Item2, value = d.Value }).ToArray(),
+            };
+            Console.WriteLine($"RESULT: healthy={healthy.MaxObjective} failed={unhealthy.MaxObjective} degradation={gap / mean} failures={failedEdges.Length} status={grb.Status} time={timer.Elapsed.TotalSeconds:F2}s");
+            if (!string.IsNullOrWhiteSpace(opts.ResultFile))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(opts.ResultFile)));
+                File.WriteAllText(opts.ResultFile, Newtonsoft.Json.JsonConvert.SerializeObject(result, Newtonsoft.Json.Formatting.Indented));
             }
         }
     }

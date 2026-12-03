@@ -1,0 +1,39 @@
+{
+  "nodes": 197,
+  "edges": 486,
+  "primary": 4,
+  "backup": 1,
+  "clusters": 0,
+  "maxFailures": -1,
+  "demandUB": 500.0,
+  "failureThreshold": -1.0,
+  "scenarioThreshold": 0.0001,
+  "probabilityFile": null,
+  "uniformProbability": 0.002,
+  "meanCapacity": 1000.0,
+  "healthy": 1000.0,
+  "unhealthy": 0.0,
+  "degradation": 1.0,
+  "elapsedSeconds": 1.0923591,
+  "finalSolverStatus": 2,
+  "finalObjectiveBound": 1000.0,
+  "finalMipGap": 0.0,
+  "failedEdges": [
+    {
+      "source": "101",
+      "target": "180"
+    }
+  ],
+  "demands": [
+    {
+      "source": "102",
+      "target": "180",
+      "value": 500.0
+    },
+    {
+      "source": "104",
+      "target": "180",
+      "value": 500.0
+    }
+  ]
+}

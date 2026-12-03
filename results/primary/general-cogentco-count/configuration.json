@@ -1,0 +1,31 @@
+{
+  "preset": null,
+  "topology": "Topologies/Cogentco.json",
+  "primary": 4,
+  "backup": [
+    1
+  ],
+  "clusters": 0,
+  "max_failures": [
+    1,
+    2,
+    4
+  ],
+  "probability_mode": "count",
+  "probability": null,
+  "probability_file": null,
+  "threshold": null,
+  "demand_cap_ratio": 0.5,
+  "candidate_scope": "auto",
+  "max_candidates": 256,
+  "expansions": 2,
+  "tries": 24,
+  "seed": 0,
+  "timeout": 60,
+  "wall_timeout": 90,
+  "threads": 4,
+  "kkt": "sparse",
+  "repeats": 1,
+  "discover_only": false,
+  "output": "results/primary/general-cogentco-count"
+}

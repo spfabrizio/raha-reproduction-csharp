@@ -1,0 +1,4 @@
+inner_variables,dense_trial_1_ms,dense_trial_2_ms,dense_trial_3_ms,sparse_trial_1_ms,sparse_trial_2_ms,sparse_trial_3_ms,dense_median_ms,sparse_median_ms,speedup
+250,24.7,12.267,13.405,1.476,1.677,1.521,13.405,1.521,8.81328073635766
+1000,172.593,57.984,63.677,5.841,26.498,6.319,63.677,6.319,10.077069156512106
+3000,506.061,547.305,528.678,26.982,17.653,15.541,528.678,17.653,29.948337393077665

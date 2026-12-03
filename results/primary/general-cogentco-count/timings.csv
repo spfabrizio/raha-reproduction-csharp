@@ -1,0 +1,4 @@
+case,rep,topology,primary,backup,mode,p,threshold,max_failures,nodes,edges,all_demands,candidates,attempts,upper_bound,python_gap,python_certificate,verified_gap,global_certificate,verified_healthy,verified_failed,route_tie_mismatches,solver_status,solver_mip_gap,preprocess_s,discovery_s,csharp_s,verify_s,total_s,status,detail
+case001-r1,1,Cogentco.json,4,1,count,,,1,197,486,38612,2,1,1.0,1.0,True,1.0,True,1.0,0.0,0,2,0.0,0.0031940169974404853,0.8700519300000451,3.0844330270010687,0.006143370002973825,3.9730210279994935,certified,
+case002-r1,1,Cogentco.json,4,1,count,,,2,197,486,38612,4,1,2.0,2.0,True,2.0,True,2.0,0.0,0,2,0.0,0.00545744099872536,0.6009920850010531,1.975115151002683,0.0067485030012903735,2.5927398319981876,certified,
+case003-r1,1,Cogentco.json,4,1,count,,,4,197,486,38612,8,1,4.0,4.0,True,4.0,True,4.0,0.0,0,2,0.0,0.005082986001070822,0.572561326000141,1.9242086510021181,0.005617852999421302,2.5114838970002893,certified,

@@ -1,0 +1,4 @@
+case,rep,topology,primary,backup,mode,p,threshold,max_failures,nodes,edges,all_demands,candidates,attempts,upper_bound,python_gap,python_certificate,verified_gap,global_certificate,verified_healthy,verified_failed,route_tie_mismatches,solver_status,solver_mip_gap,preprocess_s,discovery_s,csharp_s,verify_s,total_s,status,detail
+case001-r1,1,Uninet2010.json,4,1,count,,,1,74,202,5402,2,1,1.0,1.0,True,1.0,True,1.0,0.0,1,2,0.0,0.0016370970006391872,0.17440600999907474,2.3769516890024533,0.006068442002288066,2.562691637998796,certified,
+case002-r1,1,Uninet2010.json,4,1,count,,,2,74,202,5402,4,1,2.0,2.0,True,2.0,True,2.0,0.0,2,2,0.0,0.0032353300011891406,0.3777711770017049,2.478520066000783,0.006060323998099193,2.872944988001109,certified,
+case003-r1,1,Uninet2010.json,4,1,count,,,4,74,202,5402,8,1,4.0,4.0,True,4.0,True,4.0,0.0,2,2,0.0,0.0036902990032103844,0.16703727499771048,2.02570218999972,0.0043324529979145154,2.2042820030001167,certified,

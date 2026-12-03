@@ -1,0 +1,67 @@
+{
+  "demands": [
+    {
+      "source": "20",
+      "target": "22",
+      "value": 500.0
+    },
+    {
+      "source": "20",
+      "target": "50",
+      "value": 500.0
+    },
+    {
+      "source": "22",
+      "target": "24",
+      "value": 500.0
+    },
+    {
+      "source": "23",
+      "target": "24",
+      "value": 500.0
+    },
+    {
+      "source": "28",
+      "target": "60",
+      "value": 500.0
+    },
+    {
+      "source": "28",
+      "target": "62",
+      "value": 500.0
+    },
+    {
+      "source": "54",
+      "target": "27",
+      "value": 500.0
+    },
+    {
+      "source": "56",
+      "target": "27",
+      "value": 500.0
+    }
+  ],
+  "failed_edges": [
+    [
+      "11",
+      "27"
+    ],
+    [
+      "20",
+      "49"
+    ],
+    [
+      "23",
+      "24"
+    ],
+    [
+      "28",
+      "33"
+    ]
+  ],
+  "healthy": 4.0,
+  "failed": 0.0,
+  "degradation": 4.0,
+  "upper_bound": 4.0,
+  "certificate": true
+}

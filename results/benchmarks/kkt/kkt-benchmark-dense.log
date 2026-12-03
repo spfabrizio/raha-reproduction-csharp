@@ -1,0 +1,63 @@
+Test run for MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll (.NETCoreApp,Version=v8.0)
+Microsoft (R) Test Execution Command Line Tool Version 17.8.1 (x64)
+Copyright (c) Microsoft Corporation.  All rights reserved.
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.DemandPinningTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.FailureAnalysisBasicTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.KktOptimizationTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.OptimalEncodingTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.OptimalityGapTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.PopEncodingTests`2
+[MSTest][Discovery][MetaOptimize.Test/bin/Release/net8.0/MetaOptimize.Test.dll] UTA001: TestClass attribute defined on non-public class MetaOptimize.Test.PopEncodingTestsGurobiBinary
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+Set parameter Presolve to value 2
+  Passed MeasureStationarityConstruction [2 s]
+  Standard Output Messages:
+ KKT_TRIAL n=50 trial=1
+ KKT_STATIONARITY mode=dense vars=50 leq=100 eq=25 ms=1.949
+ KKT_DIMENSIONS n=50 vars=375 rows=475 sos=100
+ KKT_TRIAL n=250 trial=1
+ KKT_STATIONARITY mode=dense vars=250 leq=500 eq=125 ms=24.700
+ KKT_DIMENSIONS n=250 vars=1875 rows=2375 sos=500
+ KKT_TRIAL n=250 trial=2
+ KKT_STATIONARITY mode=dense vars=250 leq=500 eq=125 ms=12.267
+ KKT_DIMENSIONS n=250 vars=1875 rows=2375 sos=500
+ KKT_TRIAL n=250 trial=3
+ KKT_STATIONARITY mode=dense vars=250 leq=500 eq=125 ms=13.405
+ KKT_DIMENSIONS n=250 vars=1875 rows=2375 sos=500
+ KKT_TRIAL n=1000 trial=1
+ KKT_STATIONARITY mode=dense vars=1000 leq=2000 eq=500 ms=172.593
+ KKT_DIMENSIONS n=1000 vars=7500 rows=9500 sos=2000
+ KKT_TRIAL n=1000 trial=2
+ KKT_STATIONARITY mode=dense vars=1000 leq=2000 eq=500 ms=57.984
+ KKT_DIMENSIONS n=1000 vars=7500 rows=9500 sos=2000
+ KKT_TRIAL n=1000 trial=3
+ KKT_STATIONARITY mode=dense vars=1000 leq=2000 eq=500 ms=63.677
+ KKT_DIMENSIONS n=1000 vars=7500 rows=9500 sos=2000
+ KKT_TRIAL n=3000 trial=1
+ KKT_STATIONARITY mode=dense vars=3000 leq=6000 eq=1500 ms=506.061
+ KKT_DIMENSIONS n=3000 vars=22500 rows=28500 sos=6000
+ KKT_TRIAL n=3000 trial=2
+ KKT_STATIONARITY mode=dense vars=3000 leq=6000 eq=1500 ms=547.305
+ KKT_DIMENSIONS n=3000 vars=22500 rows=28500 sos=6000
+ KKT_TRIAL n=3000 trial=3
+ KKT_STATIONARITY mode=dense vars=3000 leq=6000 eq=1500 ms=528.678
+ KKT_DIMENSIONS n=3000 vars=22500 rows=28500 sos=6000
+
+
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.1418 Seconds

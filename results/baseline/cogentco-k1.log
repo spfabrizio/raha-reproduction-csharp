@@ -1,0 +1,87 @@
+[DEBUG] UseDefaultTopology: False
+[DEBUG] BreakSymmetry: False
+[DEBUG] EnableClustering: True
+[DEBUG] Verbose: True
+[DEBUG] Debug: False
+Max Failures: 1, Extra Paths: 1
+Failure Prob Threshold: -1
+======= 
+[INFO] Cluster idx 0: path = Topologies/raha-cogentco-8/cluster_0.json
+======= 
+[INFO] Cluster idx 1: path = Topologies/raha-cogentco-8/cluster_1.json
+======= 
+[INFO] Cluster idx 2: path = Topologies/raha-cogentco-8/cluster_2.json
+======= 
+[INFO] Cluster idx 3: path = Topologies/raha-cogentco-8/cluster_3.json
+======= 
+[INFO] Cluster idx 4: path = Topologies/raha-cogentco-8/cluster_4.json
+======= 
+[INFO] Cluster idx 5: path = Topologies/raha-cogentco-8/cluster_5.json
+======= 
+[INFO] Cluster idx 6: path = Topologies/raha-cogentco-8/cluster_6.json
+======= 
+[INFO] Cluster idx 7: path = Topologies/raha-cogentco-8/cluster_7.json
+======= 
+Loaded topology from: Topologies/Cogentco.json
+Set parameter Presolve to value 2
+Set parameter Threads to value 4
+Experiment: nodes=197 edges=486 pairs=38612 primary=4 backup=1 clusters=8 demandUB=500
+Set parameter Presolve to value 2
+Set parameter Threads to value 4
+Cluster block: 272 newly free demands
+in maximize call
+Set parameter MIPFocus to value 1
+Set parameter Heuristics to value 0.99
+Set parameter RINS to value 2000000000
+Set parameter PreSparsify to value 2
+Set parameter Symmetry to value 2
+Set parameter Presolve to value 1
+Set parameter PrePasses to value 1
+Set parameter TimeLimit to value 60
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Ubuntu 22.04.3 LTS")
+
+CPU model: 13th Gen Intel(R) Core(TM) i9-13905H, instruction set [SSE2|AVX|AVX2]
+Thread count: 10 physical cores, 20 logical processors, using up to 4 threads
+
+Optimize a model with 3237786 rows, 2351543 columns and 19932333 nonzeros
+Model fingerprint: 0xec4bb7ef
+Model has 424058 SOS constraints
+Variable types: 1966097 continuous, 385446 integer (385446 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 1e+03]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-03, 1e+03]
+Presolve removed 1118193 rows and 77767 columns (presolve time = 6s) ...
+Presolve removed 1387633 rows and 844721 columns (presolve time = 10s) ...
+Presolve removed 2116272 rows and 844721 columns (presolve time = 16s) ...
+Presolve removed 2116775 rows and 844721 columns (presolve time = 21s) ...
+Presolve removed 2122054 rows and 850000 columns (presolve time = 27s) ...
+Presolve removed 2389981 rows and 1117927 columns (presolve time = 30s) ...
+Presolve removed 2389981 rows and 1117927 columns (presolve time = 36s) ...
+Presolve removed 2389981 rows and 1150168 columns (presolve time = 40s) ...
+Presolve removed 2389981 rows and 1156533 columns (presolve time = 45s) ...
+Presolve removed 2389981 rows and 1156533 columns (presolve time = 50s) ...
+Presolve removed 2389981 rows and 1692985 columns (presolve time = 55s) ...
+Presolve removed 2389977 rows and 1692981 columns
+Presolve time: 59.58s
+
+Explored 0 nodes (0 simplex iterations) in 60.18 seconds (24.89 work units)
+Thread count was 1 (of 20 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound -, gap -
+
+User-callback calls 1920, time in user-callback 0.02 sec
+
+ERROR: solutionNumber (=0) should be less than orto the number of available solutions (=0).
+Stack Trace:
+   at MetaOptimize.GurobiSOS.GetVariable(GRBModel solution, GRBVar variable, Int32 solutionNumber) in MetaOptimize/GurobiSOS.cs:line 1010
+   at MetaOptimize.TEMaxFlowOptimalEncoder`2.GetSolution(TSolution solution) in MetaOptimize/TrafficEngineering/TEMaxFlowOptimalEncoder.cs:line 450
+   at MetaOptimize.FailureAnalysisAdversarialGenerator`2.MaximizeOptimalityGapWithClustering(List`1 clusters, IEncoder`2 optimalEncoder, IEncoder`2 failureAnalysisEncoder, Double demandUB, Int32 numInterClusterSamples, Int32 numNodePerCluster, InnerRewriteMethodChoice innerEncoding, GenericList demandList, IDictionary`2 constrainedDemands, Boolean cleanUpSolver, IDictionary`2 perDemandUB, IDictionary`2 demandInits, IDictionary`2 capacityInits, IDictionary`2 pathExtensionCapacityInits, Double density, Double largeDemandLB, Int32 largeMaxDistance, Int32 smallMaxDistance, PathType pathType, Dictionary`2 selectedPaths, Dictionary`2 historicDemandConstraints, Int32 numExtraPaths, Int32 maxNumFailures, Int32 exactNumFailures, Dictionary`2 lagFailureProbabilities, Double failureProbThreshold, Double scenarioProbThreshold, Boolean randomInitialization, IEncoder`2 heuristicDirectEncoder, Dictionary`2 linkFailureProbabilities, Boolean useLinkFailures, Boolean ensureConnectedGraph, Dictionary`2 lagStatusConstraints, List`1 relayFilter, Dictionary`2 SRLGFailureProbabilities, Dictionary`2 SRLGToLinks, Boolean useSRLGFailures, Boolean doNotFailMetro) in MetaOptimize/FailureAnalysis/FailureAnalysisAdversarialGenerator.cs:line 1205
+   at MetaOptimize.Cli.FailureAnalysisRunnerImpl`2.RunExperiment(CliOptions opts, Topology topology, List`1 clusters) in MetaOptimize.Cli/FailureAnalysisRunner.cs:line 271
+   at MetaOptimize.Cli.FailureAnalysisRunnerImpl`2.Run(CliOptions opts) in MetaOptimize.Cli/FailureAnalysisRunner.cs:line 150
+   at MetaOptimize.Cli.FailureAnalysisRunner.Run(CliOptions opts) in MetaOptimize.Cli/FailureAnalysisRunner.cs:line 44
+   at MetaOptimize.Cli.Program.RunWithOptions(CliOptions opts) in MetaOptimize.Cli/Program.cs:line 79

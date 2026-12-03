@@ -1,0 +1,39 @@
+{
+  "demands": [
+    {
+      "source": "138",
+      "target": "139",
+      "value": 500.0
+    },
+    {
+      "source": "138",
+      "target": "388",
+      "value": 500.0
+    },
+    {
+      "source": "146",
+      "target": "656",
+      "value": 500.0
+    },
+    {
+      "source": "146",
+      "target": "657",
+      "value": 500.0
+    }
+  ],
+  "failed_edges": [
+    [
+      "138",
+      "139"
+    ],
+    [
+      "146",
+      "632"
+    ]
+  ],
+  "healthy": 2.0,
+  "failed": 0.0,
+  "degradation": 2.0,
+  "upper_bound": 2.0,
+  "certificate": true
+}

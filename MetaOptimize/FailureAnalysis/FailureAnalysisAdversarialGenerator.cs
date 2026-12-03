@@ -1,4 +1,4 @@
-namespace MetaOptimize
+﻿namespace MetaOptimize
 {
     using System;
     using System.Collections.Generic;
@@ -300,6 +300,13 @@ namespace MetaOptimize
                 (this.DemandEnforcers, this.LocalityConstrainedDemands) =
                     CreateDemandVariables(solver, innerEncoding, demandList, demandInits, largeDemandLB, largeMaxDistance, smallMaxDistance);
 
+                if (selectedPaths != null && selectedPaths.Count < this.DemandEnforcers.Count)
+                {
+                    this.DemandEnforcers = this.DemandEnforcers
+                        .Where(entry => selectedPaths.ContainsKey(entry.Key))
+                        .ToDictionary(entry => entry.Key, entry => entry.Value);
+                }
+
                 Logger.Info("Creating capacity variables");
                 this.CapacityEnforcers = CreateCapacityVariables(solver, innerEncoding, capacityInits, useLinkFailures);
                 this.PathExtensionCapacityEnforcers = CreatePathExtensionCapacityVariables(solver, innerEncoding, pathExtensionCapacityInits, numExtraPaths);
@@ -356,6 +363,8 @@ namespace MetaOptimize
                 {
                     Logger.Info("Computing optimal solution for constant case");
                     var optimalSolution = solver.Maximize(optimalEncoding.GlobalObjective);
+                    if (optimalSolution is GRBModel healthyModel && healthyModel.Status != GRB.Status.OPTIMAL)
+                        throw new InvalidOperationException("Fixed-demand healthy LP did not reach optimality; increase the timeout.");
                     optimalParsedSolution = (TEMaxFlowOptimizationSolution)optimalEncoder.GetSolution(optimalSolution);
                     solver.CleanAll();
 
@@ -1031,7 +1040,7 @@ namespace MetaOptimize
                 timer.Stop();
                 var solver = optimalEncoder.Solver;
                 var timeout = solver.GetTimeout();
-                solver.CleanAll(timeout: timeout / clusters.Count());
+                solver.CleanAll(timeout: timeout / (clusters.Count() * clusters.Count()));
                 if (randomInitialization)
                 {
                     solver.AppendToStoreProgressFile(timer.ElapsedMilliseconds, currGap, reset: false);
@@ -1167,6 +1176,7 @@ namespace MetaOptimize
                 }
                 var pairNameToConstraintMapping = new Dictionary<(string, string), string>();
                 pairNameToConstraintMapping = AddViableDemandConstraints(randomInitialization, solver, constrainedDemands, rndDemand);
+                solver.ModelUpdate();
                 var demandMatrix = new Dictionary<(string, string), double>();
                 foreach (var cluster in clusters)
                 {
@@ -1193,46 +1203,31 @@ namespace MetaOptimize
                         consideredPairs.Add(pair);
                     }
                     Logger.Info("setting the objective");
+                    Console.WriteLine($"Cluster block: {consideredPairs.Count} newly free demands");
                     var objective = new Polynomial<TVar>(
                         new Term<TVar>(1, optimalEncoding.GlobalObjective),
                         new Term<TVar>(-1, failureEncoding.GlobalObjective));
+                    solver.ModelUpdate();
                     var solution = solver.Maximize(objective, reset: true);
                     optSol = (TEOptimizationSolution)optimalEncoder.GetSolution(solution);
                     failureSol = (FailureAnalysisOptimizationSolution)failureAnalysisEncoder.GetSolution(solution);
                     foreach (var pair in consideredPairs)
                     {
-                        var demandlvl = DiscoverMatchingDemandLvl(this.DemandEnforcers[pair], optSol.Demands[pair]);
+                        var demandlvl = innerEncoding == InnerRewriteMethodChoice.KKT ? Math.Max(0, optSol.Demands[pair]) : DiscoverMatchingDemandLvl(this.DemandEnforcers[pair], optSol.Demands[pair]);
                         demandMatrix[pair] = demandlvl;
                         AddSingleDemandEquality(solver, pair, demandlvl);
                     }
                 }
                 for (int cid1 = 0; cid1 < clusters.Count(); cid1++)
                 {
-                    for (int cid2 = cid1 + 1; cid2 < clusters.Count(); cid2++)
+                    for (int cid2 = 0; cid2 < clusters.Count(); cid2++)
                     {
                         var consideredPairs = new HashSet<(string, string)>();
                         Logger.Info(string.Format("inter-cluster adversarial demand between cluster {0} and cluster {1}", cid1, cid2));
                         var cluster1Nodes = clusters[cid1].GetAllNodes().ToList();
                         var cluster2Nodes = clusters[cid2].GetAllNodes().ToList();
-                        bool neighbor = false;
-                        foreach (var node1 in cluster1Nodes)
+                        if (cid1 == cid2)
                         {
-                            foreach (var node2 in cluster2Nodes)
-                            {
-                                if (this.Topology.ContaintsEdge(node1, node2))
-                                {
-                                    neighbor = true;
-                                    break;
-                                }
-                            }
-                            if (neighbor)
-                            {
-                                break;
-                            }
-                        }
-                        if (!neighbor)
-                        {
-                            Logger.Debug("skipping the cluster pairs since they are not neighbors");
                             continue;
                         }
                         foreach (var node1 in cluster1Nodes)
@@ -1259,16 +1254,18 @@ namespace MetaOptimize
                             }
                         }
                         Logger.Info("setting the objective");
+                        Console.WriteLine($"Cluster block: {consideredPairs.Count} newly free demands");
                         var objective = new Polynomial<TVar>(
                             new Term<TVar>(1, optimalEncoding.GlobalObjective),
                             new Term<TVar>(-1, failureEncoding.GlobalObjective));
+                        solver.ModelUpdate();
                         var solution = solver.Maximize(objective, reset: true);
                         optSol = (TEOptimizationSolution)optimalEncoder.GetSolution(solution);
                         failureSol = (FailureAnalysisOptimizationSolution)failureAnalysisEncoder.GetSolution(solution);
                         foreach (var pair in consideredPairs)
                         {
-                            var demandlvl = DiscoverMatchingDemandLvl(this.DemandEnforcers[pair], optSol.Demands[pair]);
-                            demandMatrix[pair] = Math.Round(demandlvl);
+                            var demandlvl = innerEncoding == InnerRewriteMethodChoice.KKT ? Math.Max(0, optSol.Demands[pair]) : DiscoverMatchingDemandLvl(this.DemandEnforcers[pair], optSol.Demands[pair]);
+                            demandMatrix[pair] = demandlvl;
                             AddSingleDemandEquality(solver, pair, demandlvl);
                         }
                     }
@@ -1287,13 +1284,14 @@ namespace MetaOptimize
                         }
                         else
                         {
-                            demandMatrix[pair] = Math.Round(constrainedDemands[pair]);
+                            demandMatrix[pair] = constrainedDemands[pair];
                         }
                     }
                 }
                 optimalEncoder.Solver.CleanAll(timeout: timeout);
                 (optSol, failureSol) = MaximizeOptimalityGap(optimalEncoder,
                                                              failureAnalysisEncoder,
+                                                             demandUB: demandUB,
                                                              innerEncoding: innerEncoding,
                                                              demandList: demandList,
                                                              constrainedDemands: demandMatrix,
@@ -1725,25 +1723,25 @@ namespace MetaOptimize
                     {
                         atLeastOneUpConstraint.Add(new Term<TVar>(1, this.PathUpVariables[path]));
                     }
-                    var firstPathUpConstraint = new Polynomial<TVar>(new Term<TVar>(-1, this.PathUpVariables[path]));
-                    var secondPathUpConstraint = new Polynomial<TVar>(new Term<TVar>(-1 * this.Topology.GetAllEdges().Count(), this.PathUpVariables[path]));
+                    var firstPathUpConstraint = new Polynomial<TVar>(new Term<TVar>(1, this.PathUpVariables[path]));
+                    var secondPathUpConstraint = new Polynomial<TVar>(new Term<TVar>(-(path.Length - 1), this.PathUpVariables[path]));
                     for (int k = 0; k < path.Length - 1; k++)
                     {
                         var source = path[k];
                         var dest = path[k + 1];
-                        firstPathUpConstraint.Add(new Term<TVar>(1, this.LagUpVariables[(source, dest)]));
+                        firstPathUpConstraint.Add(new Term<TVar>(-1, this.LagUpVariables[(source, dest)]));
                         secondPathUpConstraint.Add(new Term<TVar>(1, this.LagUpVariables[(source, dest)]));
                     }
                     solver.AddLeqZeroConstraint(secondPathUpConstraint);
                     solver.AddLeqZeroConstraint(firstPathUpConstraint);
-                    sumOfPathsUpVariables.Add(new Term<TVar>(1, this.PathUpVariables[path]));
                     var sumDisabledPathSoFar = sumOfPathsUpVariables.Copy();
-                    sumDisabledPathSoFar.Add(new Term<TVar>(this.maxNumPath - i));
+                    sumDisabledPathSoFar.Add(new Term<TVar>(this.maxNumPath - i - 1));
                     var aux = EncodingUtils<TVar, TSolution>.IsLeq(this.Solver,
                                                                    new Polynomial<TVar>(new Term<TVar>(0)),
                                                                    sumDisabledPathSoFar,
                                                                    this.maxNumPath * 10, 0.1);
-                    this.AuxiliaryVariables.Append(aux);
+                    sumOfPathsUpVariables.Add(new Term<TVar>(1, this.PathUpVariables[path]));
+                    this.AuxiliaryVariables.Add(aux);
                     Debug.Assert(this.PathExtensionCapacityEnforcers.ContainsKey(paths[i]));
                     var lowerBound = this.PathExtensionCapacityEnforcers[paths[i]].Copy().Negate();
                     lowerBound.Add(new Term<TVar>(this.CapacityUpperBound, aux));

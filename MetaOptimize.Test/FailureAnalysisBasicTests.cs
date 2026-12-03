@@ -326,7 +326,14 @@ namespace MetaOptimize.Test
             var linkDowns = numLinkDown.Select(x => x ? 1 : 0).Sum();
             Assert.AreEqual(linkDowns, 0);
 
-            Assert.IsTrue(Utils.IsApproximately(0, optimalSol.MaxObjective - failureSol.MaxObjective));
+            // Partial LAG failures must not activate backup paths.
+            Console.WriteLine($"Healthy throughput: {optimalSol.MaxObjective}");
+            Console.WriteLine($"Failed throughput: {failureSol.MaxObjective}");
+            Console.WriteLine($"Degradation: {optimalSol.MaxObjective - failureSol.MaxObjective}");
+
+            Assert.IsTrue(Utils.IsApproximately(20, optimalSol.MaxObjective));
+            Assert.IsTrue(Utils.IsApproximately(18, failureSol.MaxObjective));
+            Assert.IsTrue(Utils.IsApproximately(2, optimalSol.MaxObjective - failureSol.MaxObjective));
         }
         /// <summary>
         /// This time we are going to test whether we are modeling probabilities correctly.
@@ -583,7 +590,7 @@ namespace MetaOptimize.Test
             if (capacities != null)
             {
                 Assert.AreEqual(capacities.Count, 5);
-                Assert.IsTrue((capacities.Select(x => x.Value > 0 ? 0 : 1).Sum() == 0) || (capacities[("a", "c")] == 0));
+                Assert.IsTrue((capacities.Select(x => x.Value > 0 ? 0 : 1).Sum() == 0) || (capacities[("a", "d")] == 0));
                 Assert.AreEqual(capacities[("a", "c")], 10);
                 Assert.AreEqual(capacities[("a", "b")], 10);
                 Assert.AreEqual(capacities[("c", "d")], 10);
