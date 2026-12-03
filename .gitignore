@@ -403,3 +403,6 @@ Topologies/partition_log/*
 
 # Gurobi models
 *.lp
+# Gurobi credentials
+*.lic
+.env
